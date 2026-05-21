@@ -58,7 +58,7 @@ Quais campos do catálogo de erros são obrigatórios?
 4. Nenhum obrigatório — todos opcionais (máxima flexibilidade)
 
 Answer:
-
+3
 ---
 
 ### D3-04 — Método de Avaliação para Campos Técnicos
@@ -74,7 +74,7 @@ Qual `x-aws-idp-evaluation-method` usar para campos com terminologia técnica in
 4. Sem evaluation method (omitir `x-aws-idp-evaluation-method`)
 
 Answer:
-
+2
 ---
 
 ### D3-05 — Confidence Threshold por Campo
@@ -90,7 +90,7 @@ Qual threshold de confiança usar para os campos industriais?
 4. Sem threshold (omitir `x-aws-idp-confidence-threshold`)
 
 Answer:
-
+4
 ---
 
 ### D3-06 — Few-Shot Examples: Formato e Quantidade
@@ -106,7 +106,7 @@ Como estruturar os few-shot examples para as classes industriais?
 4. Sem few-shot (confiar no system prompt)
 
 Answer:
-
+4
 ---
 
 ### D3-07 — System Prompt: Estratégia de Instrução para Terminologia
@@ -120,7 +120,7 @@ Como instruir o LLM a preservar terminologia técnica industrial?
 4. Combinação de 1 e 3 (instrução positiva + regra negativa)
 
 Answer:
-
+1
 ---
 
 ### D3-08 — Prompt Caching
@@ -135,7 +135,7 @@ Habilitar prompt caching para as classes industriais?
 3. Condicional — habilitar apenas para `industrial-error-manual`, não para `industrial-stoppage-report`
 
 Answer:
-
+1
 ---
 
 ### D3-09 — Testes: Estratégia de Validação
@@ -149,21 +149,19 @@ Como validar que as classes industriais atingem acurácia ≥ 90%?
 4. Apenas validação manual (sem testes automatizados nesta unit)
 
 Answer:
-
+2
 ---
 
 ## Decisions Summary
 
-*(Preenchido após respostas)*
-
 | ID | Decisão | Resposta |
 |---|---|---|
-| D3-01 | Modelo Bedrock | — |
-| D3-02 | Estrutura do schema de erros | — |
-| D3-03 | Campos obrigatórios | — |
-| D3-04 | Evaluation method | — |
-| D3-05 | Confidence threshold | — |
-| D3-06 | Few-shot examples | — |
-| D3-07 | System prompt strategy | — |
-| D3-08 | Prompt caching | — |
-| D3-09 | Estratégia de testes | — |
+| D3-01 | Modelo Bedrock | `amazon.nova-2-lite-v1:0` — Amazon Nova 2 Lite (segunda geração, multimodal, 1M context window, prompt caching suportado) |
+| D3-02 | Estrutura do schema de erros | Array plano no root: `{ "errors": [...] }` |
+| D3-03 | Campos obrigatórios | Todos os 6 campos obrigatórios: `component`, `error_number`, `error_class`, `error_text`, `cause`, `action` |
+| D3-04 | Evaluation method | Todos os campos → FUZZY |
+| D3-05 | Confidence threshold | Omitir `x-aws-idp-confidence-threshold` |
+| D3-06 | Few-shot examples | Sem few-shot — confiar no system prompt |
+| D3-07 | System prompt strategy | Instrução explícita de preservação verbatim (opção 1) |
+| D3-08 | Prompt caching | Habilitado para ambas as classes |
+| D3-09 | Estratégia de testes | Testes de integração com amostras reais (requer credenciais AWS) |

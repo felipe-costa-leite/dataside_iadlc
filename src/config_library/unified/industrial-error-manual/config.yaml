@@ -1,0 +1,113 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+
+# All settings not explicitly defined here are inherited from system defaults.
+
+use_bda: false
+
+notes: >-
+  Industrial error manual extraction configuration.
+  Extracts structured error catalog entries from machine manual pages.
+  Each page is processed independently (page-fan-out unit handles partitioning).
+  Model: Amazon Nova 2 Lite with prompt caching enabled.
+
+chat:
+  enabled: true
+
+extraction:
+  model: amazon.nova-2-lite-v1:0
+  temperature: '0.0'
+  top_p: '1.0'
+  top_k: '1'
+  max_tokens: '4096'
+  system_prompt: |-
+    You are an expert in industrial machinery documentation and error catalog extraction.
+
+    Your task is to extract structured error information from industrial machine manuals.
+    Each page contains one or more error entries in a tabular or structured format.
+
+    CRITICAL RULES — TERMINOLOGY PRESERVATION:
+    - Extract text EXACTLY as it appears in the document. Never normalize, expand, or translate technical codes.
+    - Preserve manufacturer nomenclature verbatim (e.g., "F001", "ALM-23", "E-Stop", "Axis X1").
+    - Do NOT expand abbreviations (e.g., keep "RPM" as "RPM", not "revolutions per minute").
+    - Do NOT translate error codes or component names.
+    - Do NOT normalize component names (e.g., keep "Drive Unit A" as-is, not "Drive Unit Alpha").
+    - If a field is not present in the document, return null for that field — do not omit the key.
+
+    <<CACHEPOINT>>
+
+    Extract all error entries from the page and return them as a JSON object with a
+    single key "errors" whose value is an array of objects.
+    Each object must contain exactly these keys: component, error_number, error_class, error_text, cause, action.
+
+classes:
+  - $schema: https://json-schema.org/draft/2020-12/schema
+    $id: industrial-error-manual
+    type: object
+    x-aws-idp-document-type: industrial-error-manual
+    description: >-
+      Industrial machine error manual page. Each page contains one or more error
+      catalog entries with component, error code, class, description, cause and
+      corrective action.
+    $defs:
+      ErrorEntry:
+        type: object
+        description: A single error catalog entry extracted from one page of the manual.
+        properties:
+          component:
+            type: string
+            description: >-
+              Name of the machine component or subsystem where the error occurs.
+              Preserve manufacturer nomenclature verbatim (e.g., "Axis X1", "Drive Unit A", "PLC-Main").
+            x-aws-idp-evaluation-method: FUZZY
+          error_number:
+            type: string
+            description: >-
+              Proprietary error code exactly as printed in the document
+              (e.g., "F001", "ALM-23", "E-Stop"). Never expand or normalise.
+            x-aws-idp-evaluation-method: FUZZY
+          error_class:
+            type: string
+            description: >-
+              Error category or severity class as printed in the document
+              (e.g., "Warning", "Fault", "Alarm", "Info").
+            x-aws-idp-evaluation-method: FUZZY
+          error_text:
+            type: string
+            description: >-
+              Full error description text, preserved verbatim including any
+              technical abbreviations or codes.
+            x-aws-idp-evaluation-method: FUZZY
+          cause:
+            type: string
+            description: >-
+              Probable cause of the error as stated in the manual.
+              Return null if not present on this page.
+            x-aws-idp-evaluation-method: FUZZY
+          action:
+            type: string
+            description: >-
+              Recommended corrective action as stated in the manual.
+              Return null if not present on this page.
+            x-aws-idp-evaluation-method: FUZZY
+        required:
+          - component
+          - error_number
+          - error_class
+          - error_text
+          - cause
+          - action
+    properties:
+      errors:
+        type: array
+        description: >-
+          All error entries found on this page. Each page is processed as an
+          independent unit — do not reference context from other pages.
+        x-aws-idp-list-item-description: Single error catalog entry
+        items:
+          $ref: "#/$defs/ErrorEntry"
+    required:
+      - errors
+
+rule_validation:
+  enabled: false

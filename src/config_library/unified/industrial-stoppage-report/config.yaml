@@ -1,0 +1,115 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+
+# All settings not explicitly defined here are inherited from system defaults.
+
+use_bda: false
+
+notes: >-
+  Industrial production stoppage report extraction configuration.
+  Extracts structured stoppage event data from daily production line reports.
+  Documents up to 100 pages are processed as a single unit; larger documents
+  are partitioned by the page-fan-out unit.
+  Model: Amazon Nova 2 Lite with prompt caching enabled.
+
+chat:
+  enabled: true
+
+extraction:
+  model: amazon.nova-2-lite-v1:0
+  temperature: '0.0'
+  top_p: '1.0'
+  top_k: '1'
+  max_tokens: '4096'
+  system_prompt: |-
+    You are an expert in industrial production stoppage report analysis.
+
+    Your task is to extract structured stoppage event data from production line stoppage reports.
+
+    CRITICAL RULES — FIELD EXTRACTION:
+    - Extract text EXACTLY as it appears in the document.
+    - Preserve operator_node verbatim — this field is used to correlate with component names in error manuals.
+    - Extract the complete comment field without truncation, even if it contains error codes and descriptions.
+    - Datetime fields (come, gone) should be extracted in the format they appear in the document.
+    - If a field is not present, return null — do not omit the key.
+
+    <<CACHEPOINT>>
+
+    Extract the stoppage event data and return a JSON object with exactly these keys:
+    come, gone, group_name, comment, priority, seconds, operator_name, operator_node.
+
+classes:
+  - $schema: https://json-schema.org/draft/2020-12/schema
+    $id: industrial-stoppage-report
+    type: object
+    x-aws-idp-document-type: industrial-stoppage-report
+    description: >-
+      Industrial production line stoppage report. Contains structured records of
+      line stoppage events including timestamps, operator information, and
+      correlation data for cross-referencing with error manuals.
+    properties:
+      come:
+        type: string
+        description: >-
+          Timestamp when the stoppage began. Extract in the exact format present
+          in the document (e.g., "2024-01-15 08:32:00", "15/01/2024 08:32").
+          Return null if not found.
+        x-aws-idp-evaluation-method: FUZZY
+      gone:
+        type: string
+        description: >-
+          Timestamp when the stoppage ended. Extract in the exact format present
+          in the document. Return null if not found.
+        x-aws-idp-evaluation-method: FUZZY
+      group_name:
+        type: string
+        description: >-
+          Name of the production group or line affected by the stoppage
+          (e.g., "Line A", "Assembly Group 3"). Return null if not found.
+        x-aws-idp-evaluation-method: FUZZY
+      comment:
+        type: string
+        description: >-
+          Full operator comment without truncation. May contain error codes and
+          descriptions (e.g., "F001 Motor overload on Axis X1"). Extract the
+          complete text verbatim. Return null if not found.
+        x-aws-idp-evaluation-method: FUZZY
+      priority:
+        type: string
+        description: >-
+          Stoppage priority or severity level as stated in the document
+          (e.g., "High", "Medium", "Low", "Critical"). Return null if not found.
+        x-aws-idp-evaluation-method: FUZZY
+      seconds:
+        type: integer
+        description: >-
+          Duration of the stoppage in seconds. Extract the numeric value only.
+          Return null if not found.
+        x-aws-idp-evaluation-method: FUZZY
+      operator_name:
+        type: string
+        description: >-
+          Full name of the operator responsible for the stoppage record.
+          Return null if not found.
+        x-aws-idp-evaluation-method: FUZZY
+      operator_node:
+        type: string
+        description: >-
+          Machine node or component identifier operated by the operator.
+          CRITICAL: preserve verbatim — this value is used to correlate with
+          the "component" field in industrial-error-manual records
+          (e.g., "Axis X1", "Drive Unit A", "PLC-Main").
+          Return null if not found.
+        x-aws-idp-evaluation-method: FUZZY
+    required:
+      - come
+      - gone
+      - group_name
+      - comment
+      - priority
+      - seconds
+      - operator_name
+      - operator_node
+
+rule_validation:
+  enabled: false

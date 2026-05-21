@@ -1,0 +1,118 @@
+version: "2.2"
+feature: "industrial-document-extraction"
+language: "pt-BR"
+platform: "kiro"
+created: "2026-05-21T00:00:00Z"
+updated: "2026-05-21T02:00:00Z"
+
+state:
+  status: "active"
+  sharedPhases: [context, requirements, decomposition]
+  mode: "incremental"
+  foundationSkipped: true
+  implementationMode: null
+  quickPath: false
+
+artifacts:
+  context:
+    status: "approved"
+    timestamp: "2026-05-21T00:00:00Z"
+    files:
+      - context.md
+
+  requirements:
+    status: "approved"
+    timestamp: "2026-05-21T01:30:00Z"
+    files:
+      - requirements.md
+
+  decomposition:
+    status: "approved"
+    timestamp: "2026-05-21T02:00:00Z"
+    files:
+      - units.md
+
+implementation:
+  totalTasks: 0
+  completedTasks: 0
+  currentTask: null
+  currentWave: null
+
+context-summary:
+  type: "Brownfield"
+  stack: "Python 3.12 / AWS Lambda / Step Functions / Bedrock / Textract"
+  architecture: "Serverless Event-Driven"
+  feature: "Extração de alta acurácia para documentos industriais complexos: manuais de máquinas, relatórios de parada e imagens com gráficos"
+  impact: "Extends existing"
+  complexity: "High"
+  teamSize: "medium"
+  recommendations:
+    personas: false
+    units: true
+    nfr: true
+
+decisions:
+  decomposition:
+    strategy: "layer-based"
+    units: "industrial-config, chart-extraction, page-fan-out, domain-assessment"
+    mode: "incremental-skip-foundation"
+    sequence: "wave1(industrial-config+page-fan-out) → wave2(chart-extraction+domain-assessment)"
+
+steering:
+  updatedBy:
+    product: [context, requirements]
+    tech: [context]
+    structure: [context]
+
+units:
+  - name: "industrial-config"
+    status: "in-progress"
+    phase: "design"
+    completedPhases: []
+    implementationMode: null
+    implementation:
+      totalTasks: 0
+      completedTasks: 0
+      currentTask: null
+      currentWave: null
+    artifacts: {}
+    decisions: {}
+
+  - name: "chart-extraction"
+    status: "not-started"
+    phase: null
+    completedPhases: []
+    implementationMode: null
+    implementation:
+      totalTasks: 0
+      completedTasks: 0
+      currentTask: null
+      currentWave: null
+    artifacts: {}
+    decisions: {}
+
+  - name: "page-fan-out"
+    status: "not-started"
+    phase: null
+    completedPhases: []
+    implementationMode: null
+    implementation:
+      totalTasks: 0
+      completedTasks: 0
+      currentTask: null
+      currentWave: null
+    artifacts: {}
+    decisions: {}
+
+  - name: "domain-assessment"
+    status: "not-started"
+    phase: null
+    completedPhases: []
+    implementationMode: null
+    implementation:
+      totalTasks: 0
+      completedTasks: 0
+      currentTask: null
+      currentWave: null
+    artifacts: {}
+    decisions: {}
